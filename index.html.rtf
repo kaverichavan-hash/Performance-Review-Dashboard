@@ -1,0 +1,1987 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2870
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww28600\viewh14820\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 import React, \{ useMemo, useState \} from 'react';\
+import \{\
+  BarChart3,\
+  Bot,\
+  CheckCircle2,\
+  Clock,\
+  Code2,\
+  FileCheck2,\
+  FileSpreadsheet,\
+  FileText,\
+  GraduationCap,\
+  Lightbulb,\
+  MessageSquare,\
+  TrendingUp,\
+  Users,\
+\} from 'lucide-react';\
+\
+// ============================================================================\
+// EDITABLE DASHBOARD DATA (JSON)\
+// All numbers are stored here with Jan and Jul kept separate.\
+// Totals, ratios, percentages, charts, and pipeline figures are derived\
+// dynamically from these underlying records.\
+// ============================================================================\
+const DASHBOARD_DATA = \{\
+  periods: \{\
+    jan: \{\
+      id: 'jan' as const,\
+      label: 'Jan 2026 \'96 Dec 2026 (to date)',\
+      teams: [\
+        \{\
+          team: 'Customer Support',\
+          fullTimeOffers: 9,\
+          fullTimeJoined: 7,\
+          fullTimeDeclined: 2,\
+          internOffers: 4,\
+          internJoined: 3,\
+          internDeclined: 1,\
+          internConvertedToFT: 1,\
+        \},\
+        \{\
+          team: 'Growth',\
+          fullTimeOffers: 5,\
+          fullTimeJoined: 4,\
+          fullTimeDeclined: 1,\
+          internOffers: 6,\
+          internJoined: 5,\
+          internDeclined: 1,\
+          internConvertedToFT: 0,\
+        \},\
+        \{\
+          team: 'Performance Marketing',\
+          fullTimeOffers: 2,\
+          fullTimeJoined: 2,\
+          fullTimeDeclined: 0,\
+          internOffers: 2,\
+          internJoined: 2,\
+          internDeclined: 0,\
+          internConvertedToFT: 0,\
+        \},\
+        \{\
+          team: 'HR',\
+          fullTimeOffers: 1,\
+          fullTimeJoined: 1,\
+          fullTimeDeclined: 0,\
+          internOffers: 1,\
+          internJoined: 1,\
+          internDeclined: 0,\
+          internConvertedToFT: 0,\
+        \},\
+        \{\
+          team: 'Marketing',\
+          fullTimeOffers: 1,\
+          fullTimeJoined: 1,\
+          fullTimeDeclined: 0,\
+          internOffers: 1,\
+          internJoined: 1,\
+          internDeclined: 0,\
+          internConvertedToFT: 0,\
+        \},\
+        \{\
+          team: 'Compliance',\
+          fullTimeOffers: 1,\
+          fullTimeJoined: 1,\
+          fullTimeDeclined: 0,\
+          internOffers: 0,\
+          internJoined: 0,\
+          internDeclined: 0,\
+          internConvertedToFT: 0,\
+        \},\
+        \{\
+          team: 'Engineering',\
+          fullTimeOffers: 1,\
+          fullTimeJoined: 1,\
+          fullTimeDeclined: 0,\
+          internOffers: 0,\
+          internJoined: 0,\
+          internDeclined: 0,\
+          internConvertedToFT: 0,\
+        \},\
+      ],\
+      sourcingChannels: [\
+        \{ source: 'LinkedIn Inbound', joined: 10, declined: 1 \},\
+        \{ source: 'Naukri Outbound', joined: 8, declined: 2 \},\
+        \{ source: 'Referral', joined: 4, declined: 1 \},\
+        \{ source: 'Internshala Inbound', joined: 3, declined: 1 \},\
+        \{ source: 'Careers Page', joined: 2, declined: 0 \},\
+        \{ source: 'LinkedIn Outbound', joined: 1, declined: 0 \},\
+        \{ source: 'HM Referral', joined: 1, declined: 0 \},\
+      ],\
+      internFooterOrder: [\
+        'Customer Support',\
+        'Growth',\
+        'Performance Marketing',\
+        'Marketing',\
+        'HR',\
+      ],\
+    \},\
+    jul: \{\
+      id: 'jul' as const,\
+      label: 'Jul 2026 \'96 Dec 2026 (to date)',\
+      teams: [\
+        \{\
+          team: 'Growth',\
+          fullTimeOffers: 1,\
+          fullTimeJoined: 1,\
+          fullTimeDeclined: 0,\
+          internOffers: 6,\
+          internJoined: 5,\
+          internDeclined: 1,\
+          internConvertedToFT: 0,\
+        \},\
+        \{\
+          team: 'Customer Support',\
+          fullTimeOffers: 6,\
+          fullTimeJoined: 4,\
+          fullTimeDeclined: 2,\
+          internOffers: 0,\
+          internJoined: 0,\
+          internDeclined: 0,\
+          internConvertedToFT: 0,\
+        \},\
+        \{\
+          team: 'Performance Marketing',\
+          fullTimeOffers: 1,\
+          fullTimeJoined: 1,\
+          fullTimeDeclined: 0,\
+          internOffers: 2,\
+          internJoined: 2,\
+          internDeclined: 0,\
+          internConvertedToFT: 0,\
+        \},\
+        \{\
+          team: 'HR',\
+          fullTimeOffers: 1,\
+          fullTimeJoined: 1,\
+          fullTimeDeclined: 0,\
+          internOffers: 0,\
+          internJoined: 0,\
+          internDeclined: 0,\
+          internConvertedToFT: 0,\
+        \},\
+        \{\
+          team: 'Engineering',\
+          fullTimeOffers: 1,\
+          fullTimeJoined: 1,\
+          fullTimeDeclined: 0,\
+          internOffers: 0,\
+          internJoined: 0,\
+          internDeclined: 0,\
+          internConvertedToFT: 0,\
+        \},\
+        \{\
+          team: 'Marketing',\
+          fullTimeOffers: 0,\
+          fullTimeJoined: 0,\
+          fullTimeDeclined: 0,\
+          internOffers: 1,\
+          internJoined: 1,\
+          internDeclined: 0,\
+          internConvertedToFT: 0,\
+        \},\
+      ],\
+      sourcingChannels: [\
+        \{ source: 'LinkedIn Inbound', joined: 9, declined: 1 \},\
+        \{ source: 'Careers Page', joined: 2, declined: 0 \},\
+        \{ source: 'Naukri Outbound', joined: 2, declined: 1 \},\
+        \{ source: 'Referral', joined: 2, declined: 1 \},\
+        \{ source: 'HM Referral', joined: 1, declined: 0 \},\
+      ],\
+      internFooterOrder: ['Growth', 'Performance Marketing', 'Marketing'],\
+    \},\
+  \},\
+  initiatives: [\
+    \{\
+      number: '01',\
+      status: 'Completed' as const,\
+      title: 'External Compensation Benchmarking',\
+      tools: 'Pivot Tables \'b7 Looker Studio',\
+      description:\
+        'Analysed external market compensation benchmarks using pivot tables and built a live Looker Studio dashboard for easy access to compensation insights.',\
+      footerLabel: 'Impact',\
+      footerValue: 'Live Looker Studio external benchmarking dashboard',\
+      footerHighlight: 'default' as const,\
+      icon: 'chart' as const,\
+    \},\
+    \{\
+      number: '02',\
+      status: 'Completed' as const,\
+      title: 'Document Collection Automation',\
+      tools: 'Google Apps Script',\
+      description:\
+        'Automated the candidate document collection workflow using Google Apps Script to reduce manual follow-up effort and streamline submissions.',\
+      footerLabel: 'Impact',\
+      footerValue: 'Reduced manual follow-up',\
+      footerHighlight: 'default' as const,\
+      icon: 'fileCheck' as const,\
+    \},\
+    \{\
+      number: '03',\
+      status: 'Completed' as const,\
+      title: 'TA Process SOP Automation',\
+      tools: 'Google Apps Script \'b7 Google Drive',\
+      description:\
+        'Automated TA Process SOP documentation with Google Drive integration so updates to source data automatically reflect in the generated PDF.',\
+      footerLabel: 'Impact',\
+      footerValue: 'Auto-synced Drive to PDF',\
+      footerHighlight: 'default' as const,\
+      icon: 'fileText' as const,\
+    \},\
+    \{\
+      number: '04',\
+      status: 'Completed' as const,\
+      title: 'APM Hiring Pipeline Automation',\
+      tools: 'Google Apps Script \'b7 Slack',\
+      description:\
+        'Automated candidate detail sharing in the relevant Slack channel with Hiring Managers, reducing manual coordination and improving pipeline visibility.',\
+      footerLabel: 'Impact',\
+      footerValue: 'Automated Slack HM sharing',\
+      footerHighlight: 'default' as const,\
+      icon: 'slack' as const,\
+    \},\
+    \{\
+      number: '05',\
+      status: 'Completed' as const,\
+      title: 'JARace \'96 Growth Programme Dashboard',\
+      tools: 'Dashboard \'b7 Growth Programme',\
+      description:\
+        'Created a dedicated dashboard to organise and present JARace Growth Programme information.',\
+      footerLabel: 'Status',\
+      footerValue: 'Built \'b7 Currently on hold',\
+      footerHighlight: 'amber' as const,\
+      icon: 'trending' as const,\
+    \},\
+    \{\
+      number: '06',\
+      status: 'In Progress' as const,\
+      title: 'Offer & Document Collection Automation',\
+      tools: 'Keka \'b7 Testing underway',\
+      description:\
+        'Building offer automation and candidate document collection through Keka; testing is underway to streamline the flow and reduce manual intervention.',\
+      footerLabel: 'Stage',\
+      footerValue: 'Testing underway in Keka',\
+      footerHighlight: 'default' as const,\
+      icon: 'bot' as const,\
+    \},\
+    \{\
+      number: '07',\
+      status: 'Proposed' as const,\
+      title: 'Onboarding Sheet Automation',\
+      tools: 'Onboarding Sheet',\
+      description:\
+        'Proposed automation to populate selected candidate details automatically into the onboarding sheet, reducing manual data entry and minimising errors.',\
+      footerLabel: 'Goal',\
+      footerValue: 'Auto-populate selected candidates',\
+      footerHighlight: 'default' as const,\
+      icon: 'sheet' as const,\
+    \},\
+  ],\
+\};\
+\
+// ============================================================================\
+// EDITABLE NEXT STEPS PLANS (JSON ARRAY)\
+// Edit any plan text, area, or status ("Planned" | "Aspiring") below.\
+// ============================================================================\
+const NEXT_STEPS_DATA: Array<\{\
+  number: string;\
+  status: 'Planned' | 'Aspiring';\
+  title: string;\
+  area: string;\
+  description?: string;\
+  icon: 'campus' | 'team' | 'tech';\
+\}> = [\
+  \{\
+    number: '01',\
+    status: 'Planned',\
+    title: 'Campus Hiring SPOC',\
+    area: 'Campus Hiring',\
+    description:\
+      'Take on the role of single point of contact for campus hiring, coordinating with colleges and managing the process from outreach to offer.',\
+    icon: 'campus',\
+  \},\
+  \{\
+    number: '02',\
+    status: 'Aspiring',\
+    title: 'Team Management',\
+    area: 'People Leadership',\
+    description:\
+      'Build team management experience, with the goal of having an intern work under me if the opportunity comes up.',\
+    icon: 'team',\
+  \},\
+  \{\
+    number: '03',\
+    status: 'Planned',\
+    title: 'Tech Round Table',\
+    area: 'Tech Hiring',\
+    icon: 'tech',\
+  \},\
+];\
+\
+// ============================================================================\
+// TYPES & CALCULATION HELPERS\
+// ============================================================================\
+type PeriodId = 'jan' | 'jul';\
+type InitiativeFilter = 'All' | 'Completed' | 'In Progress' | 'Proposed';\
+type TeamSortKey =\
+  | 'team'\
+  | 'offers'\
+  | 'joined'\
+  | 'declined'\
+  | 'acceptance'\
+  | 'fullTime'\
+  | 'intern'\
+  | 'internConversion';\
+type SourceSortKey = 'source' | 'offers' | 'joined' | 'declined' | 'acceptance';\
+type SortDirection = 'asc' | 'desc';\
+\
+interface TooltipState \{\
+  text: string;\
+  x: number;\
+  y: number;\
+\}\
+\
+function calcPct(numerator: number, denominator: number): number \{\
+  if (denominator <= 0) return 0;\
+  return (numerator / denominator) * 100;\
+\}\
+\
+function formatPct(numerator: number, denominator: number): string \{\
+  if (denominator <= 0) return '0%';\
+  const rounded = Math.round((numerator / denominator) * 1000) / 10;\
+  return `$\{rounded\}%`;\
+\}\
+\
+function formatRoundedPct(numerator: number, denominator: number): string \{\
+  if (denominator <= 0) return '0%';\
+  return `$\{Math.round((numerator / denominator) * 100)\}%`;\
+\}\
+\
+function InitiativeIcon(\{\
+  icon,\
+  status,\
+\}: \{\
+  icon: (typeof DASHBOARD_DATA.initiatives)[number]['icon'];\
+  status: (typeof DASHBOARD_DATA.initiatives)[number]['status'];\
+\}) \{\
+  const colorClass =\
+    status === 'Completed'\
+      ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/25'\
+      : status === 'In Progress'\
+        ? 'text-amber-400 bg-amber-500/10 border-amber-500/25'\
+        : 'text-blue-400 bg-blue-500/10 border-blue-500/25';\
+\
+  const IconComp =\
+    icon === 'chart'\
+      ? BarChart3\
+      : icon === 'fileCheck'\
+        ? FileCheck2\
+        : icon === 'fileText'\
+          ? FileText\
+          : icon === 'slack'\
+            ? MessageSquare\
+            : icon === 'trending'\
+              ? TrendingUp\
+              : icon === 'bot'\
+                ? Bot\
+                : FileSpreadsheet;\
+\
+  return (\
+    <span\
+      className=\{`inline-flex h-8 w-8 items-center justify-center rounded-lg border $\{colorClass\}`\}\
+    >\
+      <IconComp className="h-4 w-4" />\
+    </span>\
+  );\
+\}\
+\
+function NextStepIcon(\{\
+  icon,\
+  status,\
+\}: \{\
+  icon: (typeof NEXT_STEPS_DATA)[number]['icon'];\
+  status: (typeof NEXT_STEPS_DATA)[number]['status'];\
+\}) \{\
+  const colorClass =\
+    status === 'Planned'\
+      ? 'text-blue-400 bg-blue-500/10 border-blue-500/25'\
+      : 'text-purple-400 bg-purple-500/10 border-purple-500/25';\
+\
+  const IconComp =\
+    icon === 'campus' ? GraduationCap : icon === 'team' ? Users : Code2;\
+\
+  return (\
+    <span\
+      className=\{`inline-flex h-8 w-8 items-center justify-center rounded-lg border $\{colorClass\}`\}\
+    >\
+      <IconComp className="h-4 w-4" />\
+    </span>\
+  );\
+\}\
+\
+export default function App() \{\
+  const [period, setPeriod] = useState<PeriodId>('jan');\
+  const [initiativeFilter, setInitiativeFilter] =\
+    useState<InitiativeFilter>('All');\
+\
+  const [teamSort, setTeamSort] = useState<\{\
+    key: TeamSortKey;\
+    direction: SortDirection;\
+  \}>(\{ key: 'offers', direction: 'desc' \});\
+\
+  const [sourceSort, setSourceSort] = useState<\{\
+    key: SourceSortKey;\
+    direction: SortDirection;\
+  \}>(\{ key: 'offers', direction: 'desc' \});\
+\
+  const [tooltip, setTooltip] = useState<TooltipState | null>(null);\
+\
+  const showTooltip = (e: React.MouseEvent, text: string) => \{\
+    setTooltip(\{ text, x: e.clientX, y: e.clientY \});\
+  \};\
+\
+  const hideTooltip = () => \{\
+    setTooltip(null);\
+  \};\
+\
+  const handlePeriodChange = (nextPeriod: PeriodId) => \{\
+    setPeriod(nextPeriod);\
+    setTeamSort(\{ key: 'offers', direction: 'desc' \});\
+    setSourceSort(\{ key: 'offers', direction: 'desc' \});\
+  \};\
+\
+  // Compute all metrics strictly from the selected period's underlying records\
+  const activePeriod = DASHBOARD_DATA.periods[period];\
+\
+  const metrics = useMemo(() => \{\
+    const teamRows = activePeriod.teams.map((t, index) => \{\
+      const offers = t.fullTimeOffers + t.internOffers;\
+      const joined = t.fullTimeJoined + t.internJoined;\
+      const declined = t.fullTimeDeclined + t.internDeclined;\
+      const acceptanceRate = calcPct(joined, offers);\
+      const declineRate = calcPct(declined, offers);\
+      const internConversionRate = calcPct(\
+        t.internConvertedToFT,\
+        t.internJoined\
+      );\
+\
+      return \{\
+        ...t,\
+        index,\
+        offers,\
+        joined,\
+        declined,\
+        acceptanceRate,\
+        acceptanceLabel: formatPct(joined, offers),\
+        declineRate,\
+        isHighDecline: declineRate > 25,\
+        internConversionRate,\
+      \};\
+    \});\
+\
+    const fullTimeOffers = teamRows.reduce(\
+      (sum, t) => sum + t.fullTimeOffers,\
+      0\
+    );\
+    const fullTimeJoined = teamRows.reduce(\
+      (sum, t) => sum + t.fullTimeJoined,\
+      0\
+    );\
+    const fullTimeDeclined = teamRows.reduce(\
+      (sum, t) => sum + t.fullTimeDeclined,\
+      0\
+    );\
+    const internOffers = teamRows.reduce((sum, t) => sum + t.internOffers, 0);\
+    const internJoined = teamRows.reduce((sum, t) => sum + t.internJoined, 0);\
+    const internDeclined = teamRows.reduce(\
+      (sum, t) => sum + t.internDeclined,\
+      0\
+    );\
+    const internConvertedTotal = teamRows.reduce(\
+      (sum, t) => sum + t.internConvertedToFT,\
+      0\
+    );\
+\
+    const totalOffers = fullTimeOffers + internOffers;\
+    const totalJoined = fullTimeJoined + internJoined;\
+    const totalDeclined = fullTimeDeclined + internDeclined;\
+\
+    const joiningRatio = calcPct(totalJoined, totalOffers);\
+    const declinedRatio = calcPct(totalDeclined, totalOffers);\
+    const fullTimeRatio = calcPct(fullTimeOffers, totalOffers);\
+    const internRatio = calcPct(internOffers, totalOffers);\
+    const fullTimeJoiningRatio = calcPct(fullTimeJoined, fullTimeOffers);\
+    const internJoiningRatio = calcPct(internJoined, internOffers);\
+\
+    const sourceRows = activePeriod.sourcingChannels.map((s, index) => \{\
+      const offers = s.joined + s.declined;\
+      const acceptanceRate = calcPct(s.joined, offers);\
+      return \{\
+        ...s,\
+        index,\
+        offers,\
+        acceptanceRate,\
+        acceptanceLabel: formatPct(s.joined, offers),\
+      \};\
+    \});\
+\
+    // Build Intern Pipeline footer items dynamically from team records\
+    const teamsWithInterns = teamRows.filter((t) => t.internJoined > 0);\
+    const orderLookup = new Map(\
+      activePeriod.internFooterOrder.map((name, idx) => [name, idx])\
+    );\
+    const internPipelineByTeam = [...teamsWithInterns].sort((a, b) => \{\
+      const idxA = orderLookup.get(a.team) ?? Number.MAX_SAFE_INTEGER;\
+      const idxB = orderLookup.get(b.team) ?? Number.MAX_SAFE_INTEGER;\
+      if (idxA !== idxB) return idxA - idxB;\
+      return b.internJoined - a.internJoined;\
+    \});\
+\
+    return \{\
+      totalOffers,\
+      totalJoined,\
+      totalDeclined,\
+      fullTimeOffers,\
+      fullTimeJoined,\
+      fullTimeDeclined,\
+      internOffers,\
+      internJoined,\
+      internDeclined,\
+      internConvertedTotal,\
+      joiningRatio,\
+      joiningRatioLabel: formatPct(totalJoined, totalOffers),\
+      declinedRatio,\
+      declinedRatioLabel: formatPct(totalDeclined, totalOffers),\
+      fullTimeRatio,\
+      fullTimeRatioLabel: formatPct(fullTimeOffers, totalOffers),\
+      internRatio,\
+      internRatioLabel: formatPct(internOffers, totalOffers),\
+      fullTimeJoiningRatio,\
+      fullTimeJoiningRatioLabel: formatPct(fullTimeJoined, fullTimeOffers),\
+      internJoiningRatio,\
+      internJoiningRatioLabel: formatPct(internJoined, internOffers),\
+      internConversionRoundedLabel: formatRoundedPct(\
+        internConvertedTotal,\
+        internJoined\
+      ),\
+      teamRows,\
+      sourceRows,\
+      internPipelineByTeam,\
+    \};\
+  \}, [activePeriod]);\
+\
+  const sortedTeams = useMemo(() => \{\
+    const rows = [...metrics.teamRows];\
+    rows.sort((a, b) => \{\
+      let cmp = 0;\
+      switch (teamSort.key) \{\
+        case 'team':\
+          cmp = a.team.localeCompare(b.team);\
+          break;\
+        case 'offers':\
+          cmp = a.offers - b.offers;\
+          break;\
+        case 'joined':\
+          cmp = a.joined - b.joined;\
+          break;\
+        case 'declined':\
+          cmp = a.declined - b.declined;\
+          break;\
+        case 'acceptance':\
+          cmp = a.acceptanceRate - b.acceptanceRate;\
+          break;\
+        case 'fullTime':\
+          cmp = a.fullTimeOffers - b.fullTimeOffers;\
+          break;\
+        case 'intern':\
+          cmp = a.internOffers - b.internOffers;\
+          break;\
+        case 'internConversion':\
+          cmp =\
+            a.internConvertedToFT !== b.internConvertedToFT\
+              ? a.internConvertedToFT - b.internConvertedToFT\
+              : a.internJoined - b.internJoined;\
+          break;\
+      \}\
+      if (cmp === 0) return a.index - b.index;\
+      return teamSort.direction === 'asc' ? cmp : -cmp;\
+    \});\
+    return rows;\
+  \}, [metrics.teamRows, teamSort]);\
+\
+  const sortedSources = useMemo(() => \{\
+    const rows = [...metrics.sourceRows];\
+    rows.sort((a, b) => \{\
+      let cmp = 0;\
+      switch (sourceSort.key) \{\
+        case 'source':\
+          cmp = a.source.localeCompare(b.source);\
+          break;\
+        case 'offers':\
+          cmp = a.offers - b.offers;\
+          break;\
+        case 'joined':\
+          cmp = a.joined - b.joined;\
+          break;\
+        case 'declined':\
+          cmp = a.declined - b.declined;\
+          break;\
+        case 'acceptance':\
+          cmp = a.acceptanceRate - b.acceptanceRate;\
+          break;\
+      \}\
+      if (cmp === 0) return a.index - b.index;\
+      return sourceSort.direction === 'asc' ? cmp : -cmp;\
+    \});\
+    return rows;\
+  \}, [metrics.sourceRows, sourceSort]);\
+\
+  const toggleTeamSort = (key: TeamSortKey) => \{\
+    setTeamSort((prev) => \{\
+      if (prev.key === key) \{\
+        return \{ key, direction: prev.direction === 'desc' ? 'asc' : 'desc' \};\
+      \}\
+      return \{ key, direction: key === 'team' ? 'asc' : 'desc' \};\
+    \});\
+  \};\
+\
+  const toggleSourceSort = (key: SourceSortKey) => \{\
+    setSourceSort((prev) => \{\
+      if (prev.key === key) \{\
+        return \{ key, direction: prev.direction === 'desc' ? 'asc' : 'desc' \};\
+      \}\
+      return \{ key, direction: key === 'source' ? 'asc' : 'desc' \};\
+    \});\
+  \};\
+\
+  // Initiatives counts & grouping (constant across both date views)\
+  const initiativeSummary = useMemo(() => \{\
+    const all = DASHBOARD_DATA.initiatives;\
+    const completed = all.filter((i) => i.status === 'Completed');\
+    const inProgress = all.filter((i) => i.status === 'In Progress');\
+    const proposed = all.filter((i) => i.status === 'Proposed');\
+    const deliveredPct = formatRoundedPct(completed.length, all.length);\
+    return \{ all, completed, inProgress, proposed, deliveredPct \};\
+  \}, []);\
+\
+  // Ring gauge & Donut SVG geometry\
+  const kpiRingRadius = 22;\
+  const kpiRingCirc = 2 * Math.PI * kpiRingRadius;\
+  const kpiRingOffset =\
+    kpiRingCirc - (metrics.joiningRatio / 100) * kpiRingCirc;\
+\
+  const donutRadius = 56;\
+  const donutCirc = 2 * Math.PI * donutRadius;\
+\
+  const joinedSliceLen =\
+    metrics.totalOffers > 0\
+      ? (metrics.totalJoined / metrics.totalOffers) * donutCirc\
+      : 0;\
+  const declinedSliceLen =\
+    metrics.totalOffers > 0\
+      ? (metrics.totalDeclined / metrics.totalOffers) * donutCirc\
+      : 0;\
+\
+  const ftSliceLen =\
+    metrics.totalOffers > 0\
+      ? (metrics.fullTimeOffers / metrics.totalOffers) * donutCirc\
+      : 0;\
+  const internSliceLen =\
+    metrics.totalOffers > 0\
+      ? (metrics.internOffers / metrics.totalOffers) * donutCirc\
+      : 0;\
+\
+  return (\
+    <div className="min-h-screen bg-[#09090b] text-zinc-100">\
+      \{/* Floating chart & bar hover tooltip */\}\
+      \{tooltip && (\
+        <div\
+          className="pointer-events-none fixed z-50 rounded-md border border-zinc-700 bg-zinc-900/95 px-2.5 py-1.5 font-mono text-xs text-zinc-100 shadow-lg backdrop-blur-sm"\
+          style=\{\{\
+            left: tooltip.x + 12,\
+            top: tooltip.y - 36,\
+          \}\}\
+        >\
+          \{tooltip.text\}\
+        </div>\
+      )\}\
+\
+      <main className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">\
+        \{/* SECTION 1: PAGE HEADER \'97 Displays the review cycle title, active period subtitle, and Jan/Jul period toggle */\}\
+        <header className="mb-6 flex flex-col gap-4 border-b border-zinc-800/80 pb-5 sm:flex-row sm:items-center sm:justify-between">\
+          <div>\
+            <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-[26px]">\
+              Performance Review \'96 January Cycle\
+            </h1>\
+            <p className="mt-1 font-mono text-xs text-zinc-400">\
+              \{activePeriod.label\}\
+            </p>\
+          </div>\
+\
+          <div\
+            className="inline-flex self-start rounded-full border border-zinc-800 bg-[#121216] p-1 sm:self-auto"\
+            role="tablist"\
+            aria-label="Date range filter"\
+          >\
+            <button\
+              type="button"\
+              role="tab"\
+              aria-selected=\{period === 'jan'\}\
+              onClick=\{() => handlePeriodChange('jan')\}\
+              className=\{`cursor-pointer whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors $\{\
+                period === 'jan'\
+                  ? 'bg-zinc-100 text-zinc-950 shadow-sm'\
+                  : 'text-zinc-400 hover:text-zinc-200'\
+              \}`\}\
+            >\
+              \{DASHBOARD_DATA.periods.jan.label\}\
+            </button>\
+            <button\
+              type="button"\
+              role="tab"\
+              aria-selected=\{period === 'jul'\}\
+              onClick=\{() => handlePeriodChange('jul')\}\
+              className=\{`cursor-pointer whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors $\{\
+                period === 'jul'\
+                  ? 'bg-zinc-100 text-zinc-950 shadow-sm'\
+                  : 'text-zinc-400 hover:text-zinc-200'\
+              \}`\}\
+            >\
+              \{DASHBOARD_DATA.periods.jul.label\}\
+            </button>\
+          </div>\
+        </header>\
+\
+        \{/* SECTION: HIRING OVERVIEW \'97 Section heading above the KPI cards */\}\
+        <div className="mb-4 border-b border-zinc-800/80 pb-2.5">\
+          <h2 className="text-base font-semibold text-white">\
+            Hiring Overview\
+          </h2>\
+        </div>\
+\
+        \{/* SECTION 2: KPI CARDS \'97 Summarizes total offers rolled out, candidates joined, and offer acceptance rate */\}\
+        <section\
+          aria-label="Key Performance Indicators"\
+          className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3"\
+        >\
+          \{/* KPI 1: Total Offers Rolled Out */\}\
+          <div className="overflow-hidden rounded-xl border border-zinc-800/90 bg-[#111115]">\
+            <div className="h-[3px] w-full bg-zinc-400" />\
+            <div className="flex h-full flex-col justify-between p-5">\
+              <div>\
+                <p className="text-xs font-medium text-zinc-400">\
+                  Total Offers Rolled Out\
+                </p>\
+                <p className="mt-2 font-mono text-4xl font-bold tracking-tight text-white tabular-nums">\
+                  \{metrics.totalOffers\}\
+                </p>\
+                <p className="mt-2 font-mono text-xs text-zinc-400 tabular-nums">\
+                  \{metrics.fullTimeOffers\} Full-Time \'b7 \{metrics.internOffers\}\{' '\}\
+                  Intern\
+                </p>\
+              </div>\
+              <div\
+                className="mt-4 flex h-2 w-full overflow-hidden rounded-full bg-zinc-800"\
+                onMouseLeave=\{hideTooltip\}\
+              >\
+                <div\
+                  className="h-full bg-blue-500 transition-all duration-300"\
+                  style=\{\{ width: `$\{metrics.fullTimeRatio\}%` \}\}\
+                  onMouseMove=\{(e) =>\
+                    showTooltip(\
+                      e,\
+                      `Full-Time: $\{metrics.fullTimeOffers\} offers ($\{metrics.fullTimeRatioLabel\})`\
+                    )\
+                  \}\
+                />\
+                <div\
+                  className="h-full bg-purple-500 transition-all duration-300"\
+                  style=\{\{ width: `$\{metrics.internRatio\}%` \}\}\
+                  onMouseMove=\{(e) =>\
+                    showTooltip(\
+                      e,\
+                      `Intern: $\{metrics.internOffers\} offers ($\{metrics.internRatioLabel\})`\
+                    )\
+                  \}\
+                />\
+              </div>\
+            </div>\
+          </div>\
+\
+          \{/* KPI 2: Candidates Joined */\}\
+          <div className="overflow-hidden rounded-xl border border-zinc-800/90 bg-[#111115]">\
+            <div className="h-[3px] w-full bg-emerald-500" />\
+            <div className="flex h-full flex-col justify-between p-5">\
+              <div>\
+                <p className="text-xs font-medium text-zinc-400">\
+                  Candidates Joined\
+                </p>\
+                <p className="mt-2 font-mono text-4xl font-bold tracking-tight text-emerald-400 tabular-nums">\
+                  \{metrics.totalJoined\}\
+                </p>\
+                <p className="mt-2 font-mono text-xs text-zinc-400 tabular-nums">\
+                  Out of \{metrics.totalOffers\} offers (\{metrics.totalDeclined\}\{' '\}\
+                  declined)\
+                </p>\
+              </div>\
+              <div\
+                className="mt-4 h-2 w-full overflow-hidden rounded-full bg-zinc-800"\
+                onMouseLeave=\{hideTooltip\}\
+              >\
+                <div\
+                  className="h-full rounded-full bg-emerald-500 transition-all duration-300"\
+                  style=\{\{ width: `$\{metrics.joiningRatio\}%` \}\}\
+                  onMouseMove=\{(e) =>\
+                    showTooltip(\
+                      e,\
+                      `Joined: $\{metrics.totalJoined\} of $\{metrics.totalOffers\} ($\{metrics.joiningRatioLabel\})`\
+                    )\
+                  \}\
+                />\
+              </div>\
+            </div>\
+          </div>\
+\
+          \{/* KPI 3: Offer Acceptance Rate */\}\
+          <div className="overflow-hidden rounded-xl border border-zinc-800/90 bg-[#111115]">\
+            <div className="h-[3px] w-full bg-emerald-500" />\
+            <div className="flex h-full flex-col justify-between p-5">\
+              <div className="flex items-start justify-between gap-3">\
+                <div>\
+                  <p className="text-xs font-medium text-zinc-400">\
+                    Offer Acceptance Rate\
+                  </p>\
+                  <p className="mt-2 font-mono text-4xl font-bold tracking-tight text-white tabular-nums">\
+                    \{metrics.joiningRatioLabel\}\
+                  </p>\
+                </div>\
+                <div\
+                  className="relative flex h-14 w-14 shrink-0 items-center justify-center"\
+                  onMouseMove=\{(e) =>\
+                    showTooltip(\
+                      e,\
+                      `Acceptance Rate: $\{metrics.joiningRatioLabel\} ($\{metrics.totalJoined\}/$\{metrics.totalOffers\})`\
+                    )\
+                  \}\
+                  onMouseLeave=\{hideTooltip\}\
+                >\
+                  <svg className="h-14 w-14 -rotate-90" viewBox="0 0 56 56">\
+                    <circle\
+                      cx="28"\
+                      cy="28"\
+                      r=\{kpiRingRadius\}\
+                      fill="none"\
+                      stroke="#27272a"\
+                      strokeWidth="5"\
+                    />\
+                    <circle\
+                      cx="28"\
+                      cy="28"\
+                      r=\{kpiRingRadius\}\
+                      fill="none"\
+                      stroke="#10b981"\
+                      strokeWidth="5"\
+                      strokeLinecap="round"\
+                      strokeDasharray=\{kpiRingCirc\}\
+                      strokeDashoffset=\{kpiRingOffset\}\
+                    />\
+                  </svg>\
+                </div>\
+              </div>\
+              <p className="mt-4 font-mono text-xs text-zinc-400 tabular-nums">\
+                \{metrics.totalJoined\} of \{metrics.totalOffers\} offers joined\
+              </p>\
+            </div>\
+          </div>\
+\
+        </section>\
+\
+        \{/* SECTION 3: JOINED VS DECLINED & FULL-TIME VS INTERN \'97 Side-by-side donut breakdowns and acceptance bars */\}\
+        <section\
+          aria-label="Offer Outcome and Role Type Breakdown"\
+          className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-2"\
+        >\
+          \{/* Left Panel: Joined vs Declined */\}\
+          <div className="flex flex-col justify-between rounded-xl border border-zinc-800/90 bg-[#111115] p-5">\
+            <div className="flex flex-wrap items-start justify-between gap-2">\
+              <div>\
+                <h2 className="text-base font-semibold text-white">\
+                  Joined vs Declined\
+                </h2>\
+                <p className="mt-0.5 text-xs text-zinc-400">\
+                  Offer acceptance outcome and overall joined rate\
+                </p>\
+              </div>\
+              <div className="flex items-center gap-4 text-xs text-zinc-300">\
+                <span className="inline-flex items-center gap-1.5">\
+                  <span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" />\
+                  Joined\
+                </span>\
+                <span className="inline-flex items-center gap-1.5">\
+                  <span className="h-2.5 w-2.5 rounded-sm bg-red-500" />\
+                  Declined\
+                </span>\
+              </div>\
+            </div>\
+\
+            <div className="my-6 flex flex-col items-center gap-6 sm:flex-row">\
+              <div className="relative flex h-40 w-40 shrink-0 items-center justify-center">\
+                <svg\
+                  className="h-40 w-40 -rotate-90"\
+                  viewBox="0 0 160 160"\
+                  onMouseLeave=\{hideTooltip\}\
+                >\
+                  <circle\
+                    cx="80"\
+                    cy="80"\
+                    r=\{donutRadius\}\
+                    fill="none"\
+                    stroke="#27272a"\
+                    strokeWidth="20"\
+                  />\
+                  <circle\
+                    cx="80"\
+                    cy="80"\
+                    r=\{donutRadius\}\
+                    fill="none"\
+                    stroke="#10b981"\
+                    strokeWidth="20"\
+                    strokeDasharray=\{`$\{joinedSliceLen\} $\{donutCirc\}`\}\
+                    strokeDashoffset=\{0\}\
+                    className="cursor-pointer transition-opacity hover:opacity-85"\
+                    onMouseMove=\{(e) =>\
+                      showTooltip(\
+                        e,\
+                        `Joined: $\{metrics.totalJoined\} offers ($\{metrics.joiningRatioLabel\})`\
+                      )\
+                    \}\
+                  />\
+                  <circle\
+                    cx="80"\
+                    cy="80"\
+                    r=\{donutRadius\}\
+                    fill="none"\
+                    stroke="#ef4444"\
+                    strokeWidth="20"\
+                    strokeDasharray=\{`$\{declinedSliceLen\} $\{donutCirc\}`\}\
+                    strokeDashoffset=\{-joinedSliceLen\}\
+                    className="cursor-pointer transition-opacity hover:opacity-85"\
+                    onMouseMove=\{(e) =>\
+                      showTooltip(\
+                        e,\
+                        `Declined: $\{metrics.totalDeclined\} offers ($\{metrics.declinedRatioLabel\})`\
+                      )\
+                    \}\
+                  />\
+                </svg>\
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">\
+                  <span className="font-mono text-xl font-bold text-white tabular-nums">\
+                    \{metrics.joiningRatioLabel\}\
+                  </span>\
+                  <span className="text-[11px] text-zinc-400">Joined</span>\
+                </div>\
+              </div>\
+\
+              <div className="w-full flex-1 space-y-4">\
+                <div>\
+                  <div className="mb-1.5 flex items-center justify-between text-xs">\
+                    <span className="font-medium text-zinc-200">Joined</span>\
+                    <span className="font-mono text-zinc-300 tabular-nums">\
+                      \{metrics.totalJoined\} offers (\{metrics.joiningRatioLabel\})\
+                    </span>\
+                  </div>\
+                  <div\
+                    className="h-6 w-full overflow-hidden rounded-md bg-zinc-800/80"\
+                    onMouseLeave=\{hideTooltip\}\
+                  >\
+                    <div\
+                      className="flex h-full items-center justify-end bg-emerald-500/90 px-2 font-mono text-xs font-semibold text-zinc-950 transition-all duration-300 tabular-nums"\
+                      style=\{\{ width: `$\{metrics.joiningRatio\}%` \}\}\
+                      onMouseMove=\{(e) =>\
+                        showTooltip(\
+                          e,\
+                          `Joined: $\{metrics.totalJoined\} offers ($\{metrics.joiningRatioLabel\})`\
+                        )\
+                      \}\
+                    >\
+                      \{metrics.totalJoined\}\
+                    </div>\
+                  </div>\
+                </div>\
+\
+                <div>\
+                  <div className="mb-1.5 flex items-center justify-between text-xs">\
+                    <span className="font-medium text-zinc-200">Declined</span>\
+                    <span className="font-mono text-zinc-300 tabular-nums">\
+                      \{metrics.totalDeclined\} offers (\{metrics.declinedRatioLabel\}\
+                      )\
+                    </span>\
+                  </div>\
+                  <div\
+                    className="h-6 w-full overflow-hidden rounded-md bg-zinc-800/80"\
+                    onMouseLeave=\{hideTooltip\}\
+                  >\
+                    <div\
+                      className="flex h-full min-w-[26px] items-center justify-end bg-red-500/90 px-2 font-mono text-xs font-semibold text-white transition-all duration-300 tabular-nums"\
+                      style=\{\{ width: `$\{metrics.declinedRatio\}%` \}\}\
+                      onMouseMove=\{(e) =>\
+                        showTooltip(\
+                          e,\
+                          `Declined: $\{metrics.totalDeclined\} offers ($\{metrics.declinedRatioLabel\})`\
+                        )\
+                      \}\
+                    >\
+                      \{metrics.totalDeclined\}\
+                    </div>\
+                  </div>\
+                </div>\
+              </div>\
+            </div>\
+\
+            <div className="border-t border-zinc-800/80 pt-3 font-mono text-xs text-zinc-400 tabular-nums">\
+              Total offered: \{metrics.totalOffers\}\
+            </div>\
+          </div>\
+\
+          \{/* Right Panel: Full-Time vs Intern */\}\
+          <div className="flex flex-col justify-between rounded-xl border border-zinc-800/90 bg-[#111115] p-5">\
+            <div>\
+              <h2 className="text-base font-semibold text-white">\
+                Full-Time vs Intern\
+              </h2>\
+              <p className="mt-0.5 text-xs text-zinc-400">\
+                Offer mix and acceptance rate by employment type\
+              </p>\
+            </div>\
+\
+            <div className="mt-5 grid grid-cols-1 items-center gap-6 sm:grid-cols-12">\
+              \{/* Donut & mix legend */\}\
+              <div className="flex flex-col items-center sm:col-span-5">\
+                <div className="relative flex h-40 w-40 items-center justify-center">\
+                  <svg\
+                    className="h-40 w-40 -rotate-90"\
+                    viewBox="0 0 160 160"\
+                    onMouseLeave=\{hideTooltip\}\
+                  >\
+                    <circle\
+                      cx="80"\
+                      cy="80"\
+                      r=\{donutRadius\}\
+                      fill="none"\
+                      stroke="#27272a"\
+                      strokeWidth="20"\
+                    />\
+                    <circle\
+                      cx="80"\
+                      cy="80"\
+                      r=\{donutRadius\}\
+                      fill="none"\
+                      stroke="#3b82f6"\
+                      strokeWidth="20"\
+                      strokeDasharray=\{`$\{ftSliceLen\} $\{donutCirc\}`\}\
+                      strokeDashoffset=\{0\}\
+                      className="cursor-pointer transition-opacity hover:opacity-85"\
+                      onMouseMove=\{(e) =>\
+                        showTooltip(\
+                          e,\
+                          `Full-Time: $\{metrics.fullTimeOffers\} offers ($\{metrics.fullTimeRatioLabel\})`\
+                        )\
+                      \}\
+                    />\
+                    <circle\
+                      cx="80"\
+                      cy="80"\
+                      r=\{donutRadius\}\
+                      fill="none"\
+                      stroke="#a855f7"\
+                      strokeWidth="20"\
+                      strokeDasharray=\{`$\{internSliceLen\} $\{donutCirc\}`\}\
+                      strokeDashoffset=\{-ftSliceLen\}\
+                      className="cursor-pointer transition-opacity hover:opacity-85"\
+                      onMouseMove=\{(e) =>\
+                        showTooltip(\
+                          e,\
+                          `Intern: $\{metrics.internOffers\} offers ($\{metrics.internRatioLabel\})`\
+                        )\
+                      \}\
+                    />\
+                  </svg>\
+                  <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">\
+                    <span className="font-mono text-2xl font-bold text-white tabular-nums">\
+                      \{metrics.totalOffers\}\
+                    </span>\
+                    <span className="text-[11px] text-zinc-400">\
+                      Total Offers\
+                    </span>\
+                  </div>\
+                </div>\
+\
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-zinc-300">\
+                  <span className="inline-flex items-center gap-1.5 font-mono tabular-nums">\
+                    <span className="h-2.5 w-2.5 rounded-sm bg-blue-500" />\
+                    Full-Time \{metrics.fullTimeOffers\} (\
+                    \{metrics.fullTimeRatioLabel\})\
+                  </span>\
+                  <span className="inline-flex items-center gap-1.5 font-mono tabular-nums">\
+                    <span className="h-2.5 w-2.5 rounded-sm bg-purple-500" />\
+                    Intern \{metrics.internOffers\} (\{metrics.internRatioLabel\})\
+                  </span>\
+                </div>\
+              </div>\
+\
+              \{/* Acceptance by Role Type */\}\
+              <div className="space-y-4 sm:col-span-7">\
+                <div className="flex flex-wrap items-center justify-between gap-2">\
+                  <h3 className="text-xs font-semibold text-zinc-200">\
+                    Acceptance by Role Type\
+                  </h3>\
+                  <div className="flex items-center gap-3 text-[11px] text-zinc-400">\
+                    <span className="inline-flex items-center gap-1">\
+                      <span className="h-2 w-2 rounded-sm bg-emerald-500" />\
+                      Joined\
+                    </span>\
+                    <span className="inline-flex items-center gap-1">\
+                      <span className="h-2 w-2 rounded-sm bg-red-500" />\
+                      Declined\
+                    </span>\
+                  </div>\
+                </div>\
+\
+                <div>\
+                  <div className="mb-1 flex flex-wrap items-baseline justify-between gap-1 text-xs">\
+                    <span className="font-medium text-blue-400">\
+                      Full-Time (\{metrics.fullTimeOffers\} offers)\
+                    </span>\
+                    <span className="font-mono text-[11px] text-zinc-300 tabular-nums">\
+                      \{metrics.fullTimeJoined\} joined \'b7\{' '\}\
+                      \{metrics.fullTimeDeclined\} declined \'b7\{' '\}\
+                      \{metrics.fullTimeJoiningRatioLabel\}\
+                    </span>\
+                  </div>\
+                  <div\
+                    className="flex h-6 w-full overflow-hidden rounded-md bg-zinc-800/80"\
+                    onMouseLeave=\{hideTooltip\}\
+                  >\
+                    <div\
+                      className="flex h-full items-center justify-center bg-emerald-500/90 font-mono text-xs font-semibold text-zinc-950 transition-all duration-300 tabular-nums"\
+                      style=\{\{ width: `$\{metrics.fullTimeJoiningRatio\}%` \}\}\
+                      onMouseMove=\{(e) =>\
+                        showTooltip(\
+                          e,\
+                          `Full-Time Joined: $\{metrics.fullTimeJoined\} of $\{metrics.fullTimeOffers\} ($\{metrics.fullTimeJoiningRatioLabel\})`\
+                        )\
+                      \}\
+                    >\
+                      \{metrics.fullTimeJoined\}\
+                    </div>\
+                    \{metrics.fullTimeDeclined > 0 && (\
+                      <div\
+                        className="flex h-full min-w-[24px] items-center justify-center bg-red-500/90 font-mono text-xs font-semibold text-white transition-all duration-300 tabular-nums"\
+                        style=\{\{\
+                          width: `$\{100 - metrics.fullTimeJoiningRatio\}%`,\
+                        \}\}\
+                        onMouseMove=\{(e) =>\
+                          showTooltip(\
+                            e,\
+                            `Full-Time Declined: $\{metrics.fullTimeDeclined\} of $\{metrics.fullTimeOffers\}`\
+                          )\
+                        \}\
+                      >\
+                        \{metrics.fullTimeDeclined\}\
+                      </div>\
+                    )\}\
+                  </div>\
+                </div>\
+\
+                <div>\
+                  <div className="mb-1 flex flex-wrap items-baseline justify-between gap-1 text-xs">\
+                    <span className="font-medium text-purple-400">\
+                      Intern (\{metrics.internOffers\} offers)\
+                    </span>\
+                    <span className="font-mono text-[11px] text-zinc-300 tabular-nums">\
+                      \{metrics.internJoined\} joined \'b7 \{metrics.internDeclined\}\{' '\}\
+                      declined \'b7 \{metrics.internJoiningRatioLabel\}\
+                    </span>\
+                  </div>\
+                  <div\
+                    className="flex h-6 w-full overflow-hidden rounded-md bg-zinc-800/80"\
+                    onMouseLeave=\{hideTooltip\}\
+                  >\
+                    <div\
+                      className="flex h-full items-center justify-center bg-emerald-500/90 font-mono text-xs font-semibold text-zinc-950 transition-all duration-300 tabular-nums"\
+                      style=\{\{ width: `$\{metrics.internJoiningRatio\}%` \}\}\
+                      onMouseMove=\{(e) =>\
+                        showTooltip(\
+                          e,\
+                          `Intern Joined: $\{metrics.internJoined\} of $\{metrics.internOffers\} ($\{metrics.internJoiningRatioLabel\})`\
+                        )\
+                      \}\
+                    >\
+                      \{metrics.internJoined\}\
+                    </div>\
+                    \{metrics.internDeclined > 0 && (\
+                      <div\
+                        className="flex h-full min-w-[24px] items-center justify-center bg-red-500/90 font-mono text-xs font-semibold text-white transition-all duration-300 tabular-nums"\
+                        style=\{\{\
+                          width: `$\{100 - metrics.internJoiningRatio\}%`,\
+                        \}\}\
+                        onMouseMove=\{(e) =>\
+                          showTooltip(\
+                            e,\
+                            `Intern Declined: $\{metrics.internDeclined\} of $\{metrics.internOffers\}`\
+                          )\
+                        \}\
+                      >\
+                        \{metrics.internDeclined\}\
+                      </div>\
+                    )\}\
+                  </div>\
+                </div>\
+              </div>\
+            </div>\
+          </div>\
+        </section>\
+\
+        \{/* SECTION 4: TEAM-WISE HIRING PERFORMANCE \'97 Sortable team breakdown of offers, acceptance rate, role mix, and intern conversions */\}\
+        <section\
+          aria-label="Team-wise Hiring Performance"\
+          className="mb-6 rounded-xl border border-zinc-800/90 bg-[#111115] p-5"\
+        >\
+          <div className="mb-4 flex flex-wrap items-start justify-between gap-3">\
+            <div>\
+              <h2 className="text-base font-semibold text-white">\
+                Team-wise Hiring Performance\
+              </h2>\
+              <p className="mt-0.5 text-xs text-zinc-400">\
+                Offers rolled out, acceptance rate, role mix, and intern\
+                conversions by team\
+              </p>\
+            </div>\
+            <div className="flex items-center gap-4 text-xs text-zinc-300">\
+              <span className="inline-flex items-center gap-1.5">\
+                <span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" />\
+                Joined\
+              </span>\
+              <span className="inline-flex items-center gap-1.5">\
+                <span className="h-2.5 w-2.5 rounded-sm bg-red-500" />\
+                Declined\
+              </span>\
+            </div>\
+          </div>\
+\
+          <div className="overflow-x-auto">\
+            <table className="w-full min-w-[760px] border-collapse text-left text-sm">\
+              <thead>\
+                <tr className="border-b border-zinc-800 text-xs font-medium text-zinc-400">\
+                  \{(\
+                    [\
+                      ['team', 'Team', 'text-left'],\
+                      ['offers', 'Offers', 'text-right'],\
+                      ['joined', 'Joined', 'text-right'],\
+                      ['declined', 'Declined', 'text-right'],\
+                      ['acceptance', 'Acceptance', 'text-left pl-6'],\
+                      ['fullTime', 'Full-Time', 'text-right'],\
+                      ['intern', 'Intern', 'text-right'],\
+                      ['internConversion', 'Intern \uc0\u8594  FT', 'text-right'],\
+                    ] as const\
+                  ).map(([key, label, alignClass]) => \{\
+                    const isActive = teamSort.key === key;\
+                    return (\
+                      <th key=\{key\} className=\{`py-2.5 pr-3 $\{alignClass\}`\}>\
+                        <button\
+                          type="button"\
+                          onClick=\{() => toggleTeamSort(key)\}\
+                          className=\{`inline-flex cursor-pointer items-center gap-1 transition-colors hover:text-zinc-100 $\{\
+                            isActive ? 'text-zinc-100' : 'text-zinc-400'\
+                          \}`\}\
+                        >\
+                          <span>\{label\}</span>\
+                          \{isActive && (\
+                            <span className="text-[10px] leading-none">\
+                              \{teamSort.direction === 'desc' ? '\uc0\u9660 ' : '\u9650 '\}\
+                            </span>\
+                          )\}\
+                        </button>\
+                      </th>\
+                    );\
+                  \})\}\
+                </tr>\
+              </thead>\
+              <tbody className="divide-y divide-zinc-800/70">\
+                \{sortedTeams.map((row) => \{\
+                  const rowHighlight = row.isHighDecline\
+                    ? 'bg-amber-500/10 hover:bg-amber-500/15'\
+                    : 'hover:bg-zinc-900/60';\
+                  return (\
+                    <tr\
+                      key=\{row.team\}\
+                      className=\{`transition-colors $\{rowHighlight\}`\}\
+                    >\
+                      <td\
+                        className=\{`py-3 pr-3 font-medium $\{\
+                          row.isHighDecline ? 'text-amber-300' : 'text-zinc-100'\
+                        \}`\}\
+                      >\
+                        \{row.team\}\
+                      </td>\
+                      <td className="py-3 pr-3 text-right font-mono text-zinc-200 tabular-nums">\
+                        \{row.offers\}\
+                      </td>\
+                      <td className="py-3 pr-3 text-right font-mono text-emerald-400 tabular-nums">\
+                        \{row.joined\}\
+                      </td>\
+                      <td\
+                        className=\{`py-3 pr-3 text-right font-mono tabular-nums $\{\
+                          row.isHighDecline\
+                            ? 'font-semibold text-amber-400'\
+                            : row.declined > 0\
+                              ? 'text-red-400'\
+                              : 'text-zinc-500'\
+                        \}`\}\
+                      >\
+                        \{row.declined\}\
+                      </td>\
+                      <td className="py-3 pr-3 pl-6">\
+                        <div className="flex items-center gap-2.5">\
+                          <div\
+                            className="flex h-2 w-24 shrink-0 overflow-hidden rounded-full bg-zinc-800"\
+                            onMouseLeave=\{hideTooltip\}\
+                          >\
+                            <div\
+                              className="h-full bg-emerald-500"\
+                              style=\{\{ width: `$\{row.acceptanceRate\}%` \}\}\
+                              onMouseMove=\{(e) =>\
+                                showTooltip(\
+                                  e,\
+                                  `$\{row.team\}: $\{row.joined\} joined, $\{row.declined\} declined ($\{row.acceptanceLabel\})`\
+                                )\
+                              \}\
+                            />\
+                            \{row.declined > 0 && (\
+                              <div\
+                                className="h-full bg-red-500"\
+                                style=\{\{ width: `$\{100 - row.acceptanceRate\}%` \}\}\
+                                onMouseMove=\{(e) =>\
+                                  showTooltip(\
+                                    e,\
+                                    `$\{row.team\}: $\{row.declined\} declined ($\{formatPct(row.declined, row.offers)\})`\
+                                  )\
+                                \}\
+                              />\
+                            )\}\
+                          </div>\
+                          <span\
+                            className=\{`w-12 font-mono text-xs tabular-nums $\{\
+                              row.isHighDecline\
+                                ? 'font-semibold text-amber-300'\
+                                : 'text-zinc-300'\
+                            \}`\}\
+                          >\
+                            \{row.acceptanceLabel\}\
+                          </span>\
+                        </div>\
+                      </td>\
+                      <td className="py-3 pr-3 text-right font-mono text-blue-400 tabular-nums">\
+                        \{row.fullTimeOffers\}\
+                      </td>\
+                      <td className="py-3 pr-3 text-right font-mono text-purple-400 tabular-nums">\
+                        \{row.internOffers\}\
+                      </td>\
+                      <td className="py-3 text-right font-mono text-xs tabular-nums">\
+                        \{row.internJoined === 0 ? (\
+                          <span className="text-zinc-500">\'97</span>\
+                        ) : row.internConvertedToFT > 0 ? (\
+                          <span className="font-medium text-emerald-400">\
+                            \{row.internConvertedToFT\} of \{row.internJoined\}\{' '\}\
+                            converted\
+                          </span>\
+                        ) : (\
+                          <span className="text-zinc-400">\
+                            0 of \{row.internJoined\}\
+                          </span>\
+                        )\}\
+                      </td>\
+                    </tr>\
+                  );\
+                \})\}\
+              </tbody>\
+            </table>\
+          </div>\
+        </section>\
+\
+        \{/* SECTION 5: SOURCING CHANNELS & INTERN PIPELINE \'97 Side-by-side sourcing channel performance and intern-to-FT conversion funnel */\}\
+        <section\
+          aria-label="Sourcing Channels and Intern Pipeline"\
+          className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-2"\
+        >\
+          \{/* Left Panel: Sourcing Channels */\}\
+          <div className="rounded-xl border border-zinc-800/90 bg-[#111115] p-5">\
+            <div className="mb-4 flex flex-wrap items-start justify-between gap-2">\
+              <div>\
+                <h2 className="text-base font-semibold text-white">\
+                  Sourcing Channels\
+                </h2>\
+                <p className="mt-0.5 text-xs text-zinc-400">\
+                  Offers rolled out, joined hires, declined offers, and\
+                  acceptance rate by source\
+                </p>\
+              </div>\
+              <div className="flex items-center gap-3 text-xs text-zinc-300">\
+                <span className="inline-flex items-center gap-1.5">\
+                  <span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" />\
+                  Joined\
+                </span>\
+                <span className="inline-flex items-center gap-1.5">\
+                  <span className="h-2.5 w-2.5 rounded-sm bg-red-500" />\
+                  Declined\
+                </span>\
+              </div>\
+            </div>\
+\
+            <div className="overflow-x-auto">\
+              <table className="w-full min-w-[460px] border-collapse text-left text-sm">\
+                <thead>\
+                  <tr className="border-b border-zinc-800 text-xs font-medium text-zinc-400">\
+                    \{(\
+                      [\
+                        ['source', 'Source', 'text-left'],\
+                        ['offers', 'Offers', 'text-right'],\
+                        ['joined', 'Joined', 'text-right'],\
+                        ['declined', 'Declined', 'text-right'],\
+                        ['acceptance', 'Acceptance', 'text-left pl-4'],\
+                      ] as const\
+                    ).map(([key, label, alignClass]) => \{\
+                      const isActive = sourceSort.key === key;\
+                      return (\
+                        <th key=\{key\} className=\{`py-2.5 pr-3 $\{alignClass\}`\}>\
+                          <button\
+                            type="button"\
+                            onClick=\{() => toggleSourceSort(key)\}\
+                            className=\{`inline-flex cursor-pointer items-center gap-1 transition-colors hover:text-zinc-100 $\{\
+                              isActive ? 'text-zinc-100' : 'text-zinc-400'\
+                            \}`\}\
+                          >\
+                            <span>\{label\}</span>\
+                            \{isActive && (\
+                              <span className="text-[10px] leading-none">\
+                                \{sourceSort.direction === 'desc' ? '\uc0\u9660 ' : '\u9650 '\}\
+                              </span>\
+                            )\}\
+                          </button>\
+                        </th>\
+                      );\
+                    \})\}\
+                  </tr>\
+                </thead>\
+                <tbody className="divide-y divide-zinc-800/70">\
+                  \{sortedSources.map((row) => (\
+                    <tr\
+                      key=\{row.source\}\
+                      className="transition-colors hover:bg-zinc-900/60"\
+                    >\
+                      <td className="py-3 pr-3 font-medium text-zinc-100">\
+                        \{row.source\}\
+                      </td>\
+                      <td className="py-3 pr-3 text-right font-mono text-zinc-200 tabular-nums">\
+                        \{row.offers\}\
+                      </td>\
+                      <td className="py-3 pr-3 text-right font-mono text-emerald-400 tabular-nums">\
+                        \{row.joined\}\
+                      </td>\
+                      <td\
+                        className=\{`py-3 pr-3 text-right font-mono tabular-nums $\{\
+                          row.declined > 0 ? 'text-red-400' : 'text-zinc-500'\
+                        \}`\}\
+                      >\
+                        \{row.declined\}\
+                      </td>\
+                      <td className="py-3 pl-4">\
+                        <div className="flex items-center gap-2.5">\
+                          <div\
+                            className="flex h-2 w-20 shrink-0 overflow-hidden rounded-full bg-zinc-800"\
+                            onMouseLeave=\{hideTooltip\}\
+                          >\
+                            <div\
+                              className="h-full bg-emerald-500"\
+                              style=\{\{ width: `$\{row.acceptanceRate\}%` \}\}\
+                              onMouseMove=\{(e) =>\
+                                showTooltip(\
+                                  e,\
+                                  `$\{row.source\}: $\{row.joined\} joined, $\{row.declined\} declined ($\{row.acceptanceLabel\})`\
+                                )\
+                              \}\
+                            />\
+                            \{row.declined > 0 && (\
+                              <div\
+                                className="h-full bg-red-500"\
+                                style=\{\{ width: `$\{100 - row.acceptanceRate\}%` \}\}\
+                                onMouseMove=\{(e) =>\
+                                  showTooltip(\
+                                    e,\
+                                    `$\{row.source\}: $\{row.declined\} declined ($\{formatPct(row.declined, row.offers)\})`\
+                                  )\
+                                \}\
+                              />\
+                            )\}\
+                          </div>\
+                          <span className="w-12 font-mono text-xs text-zinc-300 tabular-nums">\
+                            \{row.acceptanceLabel\}\
+                          </span>\
+                        </div>\
+                      </td>\
+                    </tr>\
+                  ))\}\
+                </tbody>\
+              </table>\
+            </div>\
+          </div>\
+\
+          \{/* Right Panel: Intern Pipeline & Conversion */\}\
+          <div className="flex flex-col justify-between rounded-xl border border-zinc-800/90 bg-[#111115] p-5">\
+            <div>\
+              <h2 className="text-base font-semibold text-white">\
+                Intern Pipeline & Conversion\
+              </h2>\
+              <p className="mt-0.5 text-xs text-zinc-400">\
+                Intern offers progressing through joining and full-time\
+                conversion\
+              </p>\
+\
+              <div className="mt-4 overflow-x-auto">\
+                <table className="w-full border-collapse text-left text-sm">\
+                  <thead>\
+                    <tr className="border-b border-zinc-800 text-xs font-medium text-zinc-400">\
+                      <th className="py-2.5 pr-3">Stage</th>\
+                      <th className="py-2.5 pr-3 text-right">Count</th>\
+                      <th className="py-2.5 pl-3">Details</th>\
+                    </tr>\
+                  </thead>\
+                  <tbody className="divide-y divide-zinc-800/70">\
+                    <tr className="hover:bg-zinc-900/60">\
+                      <td className="py-3.5 pr-3 font-medium text-zinc-100">\
+                        Intern Offers Rolled Out\
+                      </td>\
+                      <td className="py-3.5 pr-3 text-right font-mono font-semibold text-purple-400 tabular-nums">\
+                        \{metrics.internOffers\}\
+                      </td>\
+                      <td className="py-3.5 pl-3 font-mono text-xs text-zinc-400 tabular-nums">\
+                        \{metrics.internJoined\} joined \'b7 \{metrics.internDeclined\}\{' '\}\
+                        declined\
+                      </td>\
+                    </tr>\
+                    <tr className="hover:bg-zinc-900/60">\
+                      <td className="py-3.5 pr-3 font-medium text-zinc-100">\
+                        Interns Joined\
+                      </td>\
+                      <td className="py-3.5 pr-3 text-right font-mono font-semibold text-emerald-400 tabular-nums">\
+                        \{metrics.internJoined\}\
+                      </td>\
+                      <td className="py-3.5 pl-3 font-mono text-xs text-zinc-400 tabular-nums">\
+                        \{metrics.internJoined\} of \{metrics.internOffers\} intern\
+                        offers accepted\
+                      </td>\
+                    </tr>\
+                    <tr className="hover:bg-zinc-900/60">\
+                      <td className="py-3.5 pr-3 font-medium text-zinc-100">\
+                        Converted to Full-Time\
+                      </td>\
+                      <td className="py-3.5 pr-3 text-right font-mono font-semibold text-emerald-400 tabular-nums">\
+                        \{metrics.internConvertedTotal\}\
+                      </td>\
+                      <td className="py-3.5 pl-3 font-mono text-xs text-zinc-400 tabular-nums">\
+                        \{metrics.internConvertedTotal\} of \{metrics.internJoined\}\{' '\}\
+                        interns converted (\{metrics.internConversionRoundedLabel\}\
+                        )\
+                      </td>\
+                    </tr>\
+                  </tbody>\
+                </table>\
+              </div>\
+            </div>\
+\
+            <div className="mt-5 border-t border-zinc-800/80 pt-3.5 text-xs text-zinc-400">\
+              <span className="font-medium text-zinc-300">By team:</span>\{' '\}\
+              <span className="font-mono tabular-nums">\
+                \{metrics.internPipelineByTeam\
+                  .map(\
+                    (t) =>\
+                      `$\{t.team\} ($\{t.internConvertedToFT\} of $\{t.internJoined\})`\
+                  )\
+                  .join(' \'b7 ')\}\
+              </span>\
+            </div>\
+          </div>\
+        </section>\
+\
+        \{/* SECTION 6: TA INITIATIVES, AUTOMATIONS & PROCESS IMPROVEMENTS \'97 Filterable initiative cards unchanged across date ranges */\}\
+        <section\
+          aria-label="TA Initiatives, Automations and Process Improvements"\
+          className="mb-6 rounded-xl border border-zinc-800/90 bg-[#111115] p-5"\
+        >\
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">\
+            <div>\
+              <h2 className="text-base font-semibold text-white">\
+                TA Initiatives, Automations & Process Improvements\
+              </h2>\
+              <p className="mt-0.5 text-xs text-zinc-400">\
+                Individual process ownership, workflow automations, and\
+                compensation benchmarking (\{initiativeSummary.all.length\}\{' '\}\
+                initiatives)\
+              </p>\
+            </div>\
+\
+            <div\
+              className="inline-flex flex-wrap gap-1 rounded-lg border border-zinc-800 bg-[#0b0b0e] p-1"\
+              role="tablist"\
+              aria-label="Initiative status filter"\
+            >\
+              \{(\
+                [\
+                  ['All', `All ($\{initiativeSummary.all.length\})`],\
+                  [\
+                    'Completed',\
+                    `Completed ($\{initiativeSummary.completed.length\})`,\
+                  ],\
+                  [\
+                    'In Progress',\
+                    `In Progress ($\{initiativeSummary.inProgress.length\})`,\
+                  ],\
+                  ['Proposed', `Proposed ($\{initiativeSummary.proposed.length\})`],\
+                ] as const\
+              ).map(([filterKey, label]) => \{\
+                const isActive = initiativeFilter === filterKey;\
+                return (\
+                  <button\
+                    key=\{filterKey\}\
+                    type="button"\
+                    role="tab"\
+                    aria-selected=\{isActive\}\
+                    onClick=\{() => setInitiativeFilter(filterKey)\}\
+                    className=\{`cursor-pointer whitespace-nowrap rounded-md px-3 py-1.5 font-mono text-xs font-medium transition-colors $\{\
+                      isActive\
+                        ? 'bg-zinc-100 text-zinc-950'\
+                        : 'text-zinc-400 hover:text-zinc-200'\
+                    \}`\}\
+                  >\
+                    \{label\}\
+                  </button>\
+                );\
+              \})\}\
+            </div>\
+          </div>\
+\
+          \{/* Delivery progress bar */\}\
+          <div className="mt-5">\
+            <div className="flex items-center gap-3">\
+              <div\
+                className="flex h-2.5 flex-1 overflow-hidden rounded-full bg-zinc-800"\
+                onMouseLeave=\{hideTooltip\}\
+              >\
+                <div\
+                  className="h-full bg-emerald-500"\
+                  style=\{\{\
+                    width: `$\{calcPct(\
+                      initiativeSummary.completed.length,\
+                      initiativeSummary.all.length\
+                    )\}%`,\
+                  \}\}\
+                  onMouseMove=\{(e) =>\
+                    showTooltip(\
+                      e,\
+                      `Completed: $\{initiativeSummary.completed.length\} of $\{initiativeSummary.all.length\}`\
+                    )\
+                  \}\
+                />\
+                <div\
+                  className="h-full bg-amber-500"\
+                  style=\{\{\
+                    width: `$\{calcPct(\
+                      initiativeSummary.inProgress.length,\
+                      initiativeSummary.all.length\
+                    )\}%`,\
+                  \}\}\
+                  onMouseMove=\{(e) =>\
+                    showTooltip(\
+                      e,\
+                      `In Progress: $\{initiativeSummary.inProgress.length\} of $\{initiativeSummary.all.length\}`\
+                    )\
+                  \}\
+                />\
+                <div\
+                  className="h-full bg-blue-500"\
+                  style=\{\{\
+                    width: `$\{calcPct(\
+                      initiativeSummary.proposed.length,\
+                      initiativeSummary.all.length\
+                    )\}%`,\
+                  \}\}\
+                  onMouseMove=\{(e) =>\
+                    showTooltip(\
+                      e,\
+                      `Proposed: $\{initiativeSummary.proposed.length\} of $\{initiativeSummary.all.length\}`\
+                    )\
+                  \}\
+                />\
+              </div>\
+              <span className="shrink-0 font-mono text-xs font-medium text-zinc-300 tabular-nums">\
+                \{initiativeSummary.deliveredPct\} delivered\
+              </span>\
+            </div>\
+\
+            <div className="mt-2.5 flex flex-wrap items-center gap-5 font-mono text-xs text-zinc-400">\
+              <span className="inline-flex items-center gap-1.5">\
+                <span className="h-2 w-2 rounded-sm bg-emerald-500" />\
+                Completed (\{initiativeSummary.completed.length\})\
+              </span>\
+              <span className="inline-flex items-center gap-1.5">\
+                <span className="h-2 w-2 rounded-sm bg-amber-500" />\
+                In Progress (\{initiativeSummary.inProgress.length\})\
+              </span>\
+              <span className="inline-flex items-center gap-1.5">\
+                <span className="h-2 w-2 rounded-sm bg-blue-500" />\
+                Proposed (\{initiativeSummary.proposed.length\})\
+              </span>\
+            </div>\
+          </div>\
+\
+          \{/* Grouped Initiative Cards */\}\
+          <div className="mt-6 space-y-7">\
+            \{(initiativeFilter === 'All' || initiativeFilter === 'Completed') && (\
+              <div>\
+                <div className="mb-3 flex items-center justify-between border-b border-zinc-800/80 pb-2">\
+                  <div className="flex items-center gap-2">\
+                    <CheckCircle2 className="h-4 w-4 text-emerald-400" />\
+                    <h3 className="text-sm font-semibold text-emerald-400">\
+                      Completed\
+                    </h3>\
+                  </div>\
+                  <span className="font-mono text-xs text-zinc-400">\
+                    \{initiativeSummary.completed.length\} initiatives\
+                  </span>\
+                </div>\
+\
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">\
+                  \{initiativeSummary.completed.map((item) => (\
+                    <article\
+                      key=\{item.number\}\
+                      className="flex flex-col justify-between rounded-xl border border-emerald-500/30 bg-[#0d0e11] p-4 transition-colors hover:border-emerald-500/50"\
+                    >\
+                      <div>\
+                        <div className="flex items-start justify-between gap-2">\
+                          <InitiativeIcon\
+                            icon=\{item.icon\}\
+                            status=\{item.status\}\
+                          />\
+                          <span className="font-mono text-xs font-medium text-emerald-400">\
+                            \{item.number\} \'b7 \{item.status\}\
+                          </span>\
+                        </div>\
+                        <h4 className="mt-3 text-sm font-semibold text-white">\
+                          \{item.title\}\
+                        </h4>\
+                        <p className="mt-1 font-mono text-[11px] text-zinc-400">\
+                          \{item.tools\}\
+                        </p>\
+                        <p className="mt-2.5 text-xs leading-relaxed text-zinc-300">\
+                          \{item.description\}\
+                        </p>\
+                      </div>\
+\
+                      <div className="mt-4 border-t border-zinc-800/80 pt-3 text-xs">\
+                        <span className="text-zinc-400">\
+                          \{item.footerLabel\}:\{' '\}\
+                        </span>\
+                        <span\
+                          className=\{\
+                            item.footerHighlight === 'amber'\
+                              ? 'font-medium text-amber-400'\
+                              : 'font-medium text-emerald-300'\
+                          \}\
+                        >\
+                          \{item.footerValue\}\
+                        </span>\
+                      </div>\
+                    </article>\
+                  ))\}\
+                </div>\
+              </div>\
+            )\}\
+\
+            \{(initiativeFilter === 'All' ||\
+              initiativeFilter === 'In Progress') && (\
+              <div>\
+                <div className="mb-3 flex items-center justify-between border-b border-zinc-800/80 pb-2">\
+                  <div className="flex items-center gap-2">\
+                    <Clock className="h-4 w-4 text-amber-400" />\
+                    <h3 className="text-sm font-semibold text-amber-400">\
+                      In Progress\
+                    </h3>\
+                  </div>\
+                  <span className="font-mono text-xs text-zinc-400">\
+                    \{initiativeSummary.inProgress.length\} initiative\
+                  </span>\
+                </div>\
+\
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">\
+                  \{initiativeSummary.inProgress.map((item) => (\
+                    <article\
+                      key=\{item.number\}\
+                      className="flex flex-col justify-between rounded-xl border border-amber-500/35 bg-[#0d0e11] p-4 transition-colors hover:border-amber-500/55"\
+                    >\
+                      <div>\
+                        <div className="flex items-start justify-between gap-2">\
+                          <InitiativeIcon\
+                            icon=\{item.icon\}\
+                            status=\{item.status\}\
+                          />\
+                          <span className="font-mono text-xs font-medium text-amber-400">\
+                            \{item.number\} \'b7 \{item.status\}\
+                          </span>\
+                        </div>\
+                        <h4 className="mt-3 text-sm font-semibold text-white">\
+                          \{item.title\}\
+                        </h4>\
+                        <p className="mt-1 font-mono text-[11px] text-zinc-400">\
+                          \{item.tools\}\
+                        </p>\
+                        <p className="mt-2.5 text-xs leading-relaxed text-zinc-300">\
+                          \{item.description\}\
+                        </p>\
+                      </div>\
+\
+                      <div className="mt-4 border-t border-zinc-800/80 pt-3 text-xs">\
+                        <span className="text-zinc-400">\
+                          \{item.footerLabel\}:\{' '\}\
+                        </span>\
+                        <span className="font-medium text-amber-300">\
+                          \{item.footerValue\}\
+                        </span>\
+                      </div>\
+                    </article>\
+                  ))\}\
+                </div>\
+              </div>\
+            )\}\
+\
+            \{(initiativeFilter === 'All' || initiativeFilter === 'Proposed') && (\
+              <div>\
+                <div className="mb-3 flex items-center justify-between border-b border-zinc-800/80 pb-2">\
+                  <div className="flex items-center gap-2">\
+                    <Lightbulb className="h-4 w-4 text-blue-400" />\
+                    <h3 className="text-sm font-semibold text-blue-400">\
+                      Proposed\
+                    </h3>\
+                  </div>\
+                  <span className="font-mono text-xs text-zinc-400">\
+                    \{initiativeSummary.proposed.length\} initiative\
+                  </span>\
+                </div>\
+\
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">\
+                  \{initiativeSummary.proposed.map((item) => (\
+                    <article\
+                      key=\{item.number\}\
+                      className="flex flex-col justify-between rounded-xl border border-blue-500/35 bg-[#0d0e11] p-4 transition-colors hover:border-blue-500/55"\
+                    >\
+                      <div>\
+                        <div className="flex items-start justify-between gap-2">\
+                          <InitiativeIcon\
+                            icon=\{item.icon\}\
+                            status=\{item.status\}\
+                          />\
+                          <span className="font-mono text-xs font-medium text-blue-400">\
+                            \{item.number\} \'b7 \{item.status\}\
+                          </span>\
+                        </div>\
+                        <h4 className="mt-3 text-sm font-semibold text-white">\
+                          \{item.title\}\
+                        </h4>\
+                        <p className="mt-1 font-mono text-[11px] text-zinc-400">\
+                          \{item.tools\}\
+                        </p>\
+                        <p className="mt-2.5 text-xs leading-relaxed text-zinc-300">\
+                          \{item.description\}\
+                        </p>\
+                      </div>\
+\
+                      <div className="mt-4 border-t border-zinc-800/80 pt-3 text-xs">\
+                        <span className="text-zinc-400">\
+                          \{item.footerLabel\}:\{' '\}\
+                        </span>\
+                        <span className="font-medium text-blue-300">\
+                          \{item.footerValue\}\
+                        </span>\
+                      </div>\
+                    </article>\
+                  ))\}\
+                </div>\
+              </div>\
+            )\}\
+          </div>\
+        </section>\
+\
+        \{/* SECTION 7: NEXT STEPS \'97 Upcoming focus areas and growth plans */\}\
+        <section\
+          aria-label="Next Steps"\
+          className="rounded-xl border border-zinc-800/90 bg-[#111115] p-5"\
+        >\
+          <div>\
+            <h2 className="text-base font-semibold text-white">Next Steps</h2>\
+            <p className="mt-0.5 text-xs text-zinc-400">\
+              Areas I am planning to work on next (\{NEXT_STEPS_DATA.length\}\{' '\}\
+              plans)\
+            </p>\
+          </div>\
+\
+          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">\
+            \{NEXT_STEPS_DATA.map((plan) => \{\
+              const isPlanned = plan.status === 'Planned';\
+              const cardBorderClass = isPlanned\
+                ? 'border-blue-500/35 hover:border-blue-500/55'\
+                : 'border-purple-500/35 hover:border-purple-500/55';\
+              const statusTextClass = isPlanned\
+                ? 'text-blue-400'\
+                : 'text-purple-400';\
+\
+              return (\
+                <article\
+                  key=\{plan.number\}\
+                  className=\{`flex flex-col justify-between rounded-xl border bg-[#0d0e11] p-4 transition-colors $\{cardBorderClass\}`\}\
+                >\
+                  <div>\
+                    <div className="flex items-start justify-between gap-2">\
+                      <NextStepIcon icon=\{plan.icon\} status=\{plan.status\} />\
+                      <span\
+                        className=\{`font-mono text-xs font-medium $\{statusTextClass\}`\}\
+                      >\
+                        \{plan.number\} \'b7 \{plan.status\}\
+                      </span>\
+                    </div>\
+                    <h4 className="mt-3 text-sm font-semibold text-white">\
+                      \{plan.title\}\
+                    </h4>\
+                    <p className="mt-1 font-mono text-[11px] text-zinc-400">\
+                      \{plan.area\}\
+                    </p>\
+                    \{plan.description && (\
+                      <p className="mt-2.5 text-xs leading-relaxed text-zinc-300">\
+                        \{plan.description\}\
+                      </p>\
+                    )\}\
+                  </div>\
+                </article>\
+              );\
+            \})\}\
+          </div>\
+        </section>\
+      </main>\
+    </div>\
+  );\
+\}\
+}
